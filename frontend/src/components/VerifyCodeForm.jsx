@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   Paper,
@@ -10,9 +10,12 @@ import {
 } from "@mui/material";
 
 function VerifyCodeForm() {
-  const [code, setCode] = useState("");
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!code) {
@@ -20,7 +23,53 @@ function VerifyCodeForm() {
       return;
     }
 
-    alert("Verification code will be verified.");
+    if (code.length !== 6) {
+      alert("Please enter the 6-digit verification code");
+      return;
+    }
+
+    const email = sessionStorage.getItem("resetEmail");
+
+    if (!email) {
+      alert("Email information is missing. Please start again.");
+      navigate("/forgot-password");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await fetch(
+        "http://127.0.0.1:8000/verify-reset-code",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: email,
+            code: code,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.detail || "Invalid verification code.");
+        return;
+      }
+
+      alert("Verification successful!");
+
+      navigate("/reset-password");
+
+    } catch (error) {
+      console.error("Verify Code Error:", error);
+      alert("Unable to connect to the server.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -35,7 +84,6 @@ function VerifyCodeForm() {
         border: "1px solid #e5edf8",
       }}
     >
-      {/* Title */}
       <Typography
         variant="h4"
         align="center"
@@ -48,7 +96,6 @@ function VerifyCodeForm() {
         Verify Your Email
       </Typography>
 
-      {/* Subtitle */}
       <Typography
         align="center"
         sx={{
@@ -62,7 +109,6 @@ function VerifyCodeForm() {
 
       <Box component="form" onSubmit={handleSubmit}>
 
-        {/* Verification Code */}
         <TextField
           fullWidth
           label="Verification Code"
@@ -83,11 +129,11 @@ function VerifyCodeForm() {
           }}
         />
 
-        {/* Verify Button */}
         <Button
           fullWidth
           variant="contained"
           type="submit"
+          disabled={loading}
           sx={{
             mt: 1,
             py: 1.4,
@@ -103,10 +149,9 @@ function VerifyCodeForm() {
             },
           }}
         >
-          Verify Code
+          {loading ? "Verifying..." : "Verify Code"}
         </Button>
 
-        {/* Resend */}
         <Typography
           align="center"
           sx={{
@@ -120,7 +165,7 @@ function VerifyCodeForm() {
           <button
             type="button"
             onClick={() =>
-              alert("A new verification code will be sent.")
+              alert("Resend will be connected next.")
             }
             style={{
               border: "none",
@@ -136,7 +181,6 @@ function VerifyCodeForm() {
           </button>
         </Typography>
 
-        {/* Back */}
         <Typography
           align="center"
           sx={{

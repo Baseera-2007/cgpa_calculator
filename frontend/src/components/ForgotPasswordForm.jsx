@@ -14,7 +14,7 @@ function ForgotPasswordForm() {
 
   const [email, setEmail] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
   e.preventDefault();
 
   if (!email) {
@@ -22,7 +22,38 @@ function ForgotPasswordForm() {
     return;
   }
 
-  navigate("/verify-code");
+  try {
+    const response = await fetch(
+      "http://127.0.0.1:8000/forgot-password",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email,
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.detail || "Failed to send verification code.");
+      return;
+    }
+
+    // Save email so the Verify Code page knows whose OTP to verify
+    sessionStorage.setItem("resetEmail", email);
+
+    alert("Verification code sent to your email.");
+
+    navigate("/verify-code");
+
+  } catch (error) {
+    console.error("Forgot Password Error:", error);
+    alert("Unable to connect to the server.");
+  }
 };
 
   return (

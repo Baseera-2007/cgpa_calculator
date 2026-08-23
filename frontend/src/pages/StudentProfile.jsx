@@ -665,68 +665,60 @@ function StudentProfile() {
                     {/* SGPA */}
 
                     <Button
-                      variant="contained"
-                      onClick={() => {
-                        setSelectedSemester(
-                          result
-                        );
-                        setOpenSGPA(
-                          true
-                        );
-                      }}
-                      sx={{
-                        borderRadius: 5,
-                        textTransform:
-                          "none",
-                        fontWeight:
-                          "bold",
-                        backgroundColor:
-                          "#16a34a",
-                        px: 2,
+  onClick={() => {
+    setSelectedSemester(result);
+    setOpenSGPA(true);
+  }}
+  sx={{
+    borderRadius: 2.5,
+    textTransform: "none",
+    fontWeight: "bold",
+    backgroundColor: "#dcfce7",
+    color: "#15803d",
+    px: { xs: 1.5, sm: 2 },
+    py: 1,
+    minWidth: { xs: 105, sm: 125 },
+    fontSize: { xs: "13px", sm: "14px" },
+    boxShadow: "none",
 
-                        "&:hover": {
-                          backgroundColor:
-                            "#15803d",
-                        },
-                      }}
-                    >
-                      SGPA :{" "}
-                      {Number(
-                        result.sgpa
-                      ).toFixed(3)}
-                    </Button>
+    "&:hover": {
+      backgroundColor: "#bbf7d0",
+      boxShadow: "none",
+    },
+  }}
+>
+  SGPA :{" "}
+  {Number(result.sgpa).toFixed(3)}
+</Button>
 
                     {/* BACKLOGS */}
 
                     <Button
-                      variant="contained"
-                      onClick={() => {
-                        setSelectedSemester(
-                          result
-                        );
-                        setOpenBacklogs(
-                          true
-                        );
-                      }}
-                      sx={{
-                        borderRadius: 5,
-                        textTransform:
-                          "none",
-                        fontWeight:
-                          "bold",
-                        backgroundColor:
-                          "#dc2626",
-                        px: 2,
+  onClick={() => {
+    setSelectedSemester(result);
+    setOpenBacklogs(true);
+  }}
+  sx={{
+    borderRadius: 2.5,
+    textTransform: "none",
+    fontWeight: "bold",
+    backgroundColor: "#fee2e2",
+    color: "#dc2626",
+    px: { xs: 1.5, sm: 2 },
+    py: 1,
+    minWidth: { xs: 105, sm: 125 },
+    fontSize: { xs: "13px", sm: "14px" },
+    boxShadow: "none",
 
-                        "&:hover": {
-                          backgroundColor:
-                            "#b91c1c",
-                        },
-                      }}
-                    >
-                      Backlogs :{" "}
-                      {backlogCount}
-                    </Button>
+    "&:hover": {
+      backgroundColor: "#fecaca",
+      boxShadow: "none",
+    },
+  }}
+>
+  Backlogs :{" "}
+  {backlogCount}
+</Button>
 
                     {/* DELETE */}
 

@@ -8,6 +8,14 @@ from pydantic import BaseModel
 
 import shutil
 import os
+import smtplib
+from email.message import EmailMessage
+from dotenv import load_dotenv
+
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+
+SMTP_EMAIL = os.getenv("SMTP_EMAIL")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
 
 from parser import parse_pdf
 from database import SessionLocal, engine, Base
@@ -362,12 +370,35 @@ def forgot_password(request: ForgotPasswordRequest):
         db.add(reset_code)
         db.commit()
 
-        print(
-            f"PASSWORD RESET OTP for {request.email}: {code}"
+        message = EmailMessage()
+        message["Subject"] = "CGPA System - Password Reset Verification Code"
+        message["From"] = SMTP_EMAIL
+        message["To"] = request.email
+
+        message.set_content(
+            f"""
+        Hello,
+
+        Your CSBS portal password reset verification code is:
+
+        {code}
+
+        This code will expire in 10 minutes.
+
+        If you did not request a password reset, please ignore this email.
+
+        Regards,
+        CSBS Portal
+            """
         )
 
+        with smtplib.SMTP("smtp.gmail.com", 587) as server:
+            server.starttls()
+            server.login(SMTP_EMAIL, SMTP_PASSWORD)
+            server.send_message(message)
+
         return {
-            "message": "Verification code generated successfully."
+            "message": "Verification code sent to your email."
         }
 
     except HTTPException:
@@ -379,6 +410,136 @@ def forgot_password(request: ForgotPasswordRequest):
         db.rollback()
 
         print("FORGOT PASSWORD ERROR:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+    finally:
+        db.close()
+
+# ==========================================================
+# VERIFY PASSWORD RESET CODE
+# ==========================================================
+
+class VerifyCodeRequest(BaseModel):
+    email: str
+    code: str
+
+
+@app.post("/verify-reset-code")
+def verify_reset_code(request: VerifyCodeRequest):
+
+    db = SessionLocal()
+
+    try:
+
+        reset_code = db.query(PasswordResetCode).filter(
+            PasswordResetCode.email == request.email,
+            PasswordResetCode.code == request.code
+        ).first()
+
+        if not reset_code:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid verification code."
+            )
+
+        # Check whether OTP has expired
+        if datetime.utcnow() > reset_code.expires_at:
+            raise HTTPException(
+                status_code=400,
+                detail="Verification code has expired."
+            )
+
+        # Mark OTP as verified
+        reset_code.verified = 1
+
+        db.commit()
+
+        return {
+            "message": "Verification code verified successfully."
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception as e:
+
+        db.rollback()
+
+        print("VERIFY CODE ERROR:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+    finally:
+        db.close()
+
+# ==========================================================
+# RESET PASSWORD
+# ==========================================================
+
+class ResetPasswordRequest(BaseModel):
+    email: str
+    new_password: str
+
+
+@app.post("/reset-password")
+def reset_password(request: ResetPasswordRequest):
+
+    db = SessionLocal()
+
+    try:
+
+        # Find the verified OTP for this email
+        reset_code = db.query(PasswordResetCode).filter(
+            PasswordResetCode.email == request.email,
+            PasswordResetCode.verified == 1
+        ).first()
+
+        if not reset_code:
+            raise HTTPException(
+                status_code=400,
+                detail="Please verify your email first."
+            )
+
+        # Find the user
+        user = db.query(User).filter(
+            User.email == request.email
+        ).first()
+
+        if not user:
+            raise HTTPException(
+                status_code=404,
+                detail="User account not found."
+            )
+
+        # Update password
+        user.password = request.new_password
+
+        # Remove the used reset code
+        db.delete(reset_code)
+
+        db.commit()
+
+        return {
+            "message": "Password reset successfully."
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception as e:
+
+        db.rollback()
+
+        print("RESET PASSWORD ERROR:", e)
 
         raise HTTPException(
             status_code=500,
@@ -1469,33 +1630,62 @@ def delete_subject(subject_id: int):
 
     db = SessionLocal()
 
-    subject = db.query(
-        AssignedSubject
-    ).filter(
-        AssignedSubject.id == subject_id
-    ).first()
+    try:
 
-    if not subject:
+        # Find the subject
+        subject = db.query(
+            AssignedSubject
+        ).filter(
+            AssignedSubject.id == subject_id
+        ).first()
 
-        db.close()
+        if not subject:
+            raise HTTPException(
+                status_code=404,
+                detail="Subject not found."
+            )
 
-        raise HTTPException(
-            status_code=404,
-            detail="Subject not found."
+        # Delete attendance records
+        # connected to this subject
+        db.query(
+            SubjectAttendance
+        ).filter(
+            SubjectAttendance.assigned_subject_id
+            == subject_id
+        ).delete(
+            synchronize_session=False
         )
 
-    db.delete(subject)
+        # Delete the subject
+        db.delete(subject)
 
-    db.commit()
+        db.commit()
 
-    db.close()
+        return {
+            "message":
+                "Subject deleted successfully."
+        }
 
-    return {
+    except HTTPException:
+        db.rollback()
+        raise
 
-        "message":
-            "Subject deleted successfully."
+    except Exception as e:
 
-    }
+        db.rollback()
+
+        print(
+            "DELETE SUBJECT ERROR:",
+            str(e)
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unable to delete subject: {str(e)}"
+        )
+
+    finally:
+        db.close()
 
 
 # ==========================================================

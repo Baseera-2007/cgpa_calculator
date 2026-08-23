@@ -722,91 +722,62 @@ function Students() {
                         {/* SGPA */}
 
                         <Button
-                          variant="contained"
-                          onClick={() =>
-                            handleOpenGradeDetails(
-                              result
-                            )
-                          }
-                          sx={{
-                            minWidth: 125,
-                            borderRadius: 2.5,
-                            backgroundColor:
-                              "#2e7d32",
-                            textTransform:
-                              "none",
-                            fontWeight: 700,
-                            fontSize: 12.5,
-                            fontFamily:
-                              FONT_FAMILY,
-                            boxShadow:
-                              "none",
-                            "&:hover":
-                              {
-                                backgroundColor:
-                                  "#256b29",
-                                boxShadow:
-                                  "0 4px 10px rgba(46,125,50,0.2)",
-                              },
-                          }}
-                        >
-                          SGPA :{" "}
-                          {Number(
-                            result.sgpa
-                          ).toFixed(3)}
-                        </Button>
+  onClick={() =>
+    handleOpenGradeDetails(result)
+  }
+  sx={{
+    minWidth: { xs: 105, sm: 125 },
+    borderRadius: 2.5,
+    backgroundColor: "#dcfce7",
+    color: "#15803d",
+    textTransform: "none",
+    fontWeight: 700,
+    fontSize: { xs: 12, sm: 12.5 },
+    fontFamily: FONT_FAMILY,
+    boxShadow: "none",
+    px: { xs: 1.5, sm: 2 },
+    py: 1,
+
+    "&:hover": {
+      backgroundColor: "#bbf7d0",
+      boxShadow:
+        "0 4px 10px rgba(46,125,50,0.12)",
+    },
+  }}
+>
+  SGPA :{" "}
+  {Number(result.sgpa).toFixed(3)}
+</Button>
 
                         {/* BACKLOGS */}
 
                         <Button
-                          variant="contained"
-                          onClick={() =>
-                            handleOpenBacklogDetails(
-                              result
-                            )
-                          }
-                          startIcon={
-                            backlogCount >
-                            0 ? (
-                              <WarningAmberIcon
-                                sx={{
-                                  fontSize:
-                                    17,
-                                }}
-                              />
-                            ) : null
-                          }
-                          sx={{
-                            minWidth: 125,
-                            borderRadius: 2.5,
-                            backgroundColor:
-                              backlogCount >
-                              0
-                                ? "#dc2626"
-                                : "#64748b",
-                            textTransform:
-                              "none",
-                            fontWeight: 700,
-                            fontSize: 12.5,
-                            fontFamily:
-                              FONT_FAMILY,
-                            boxShadow:
-                              "none",
-                            "&:hover":
-                              {
-                                backgroundColor:
-                                  backlogCount >
-                                  0
-                                    ? "#b91c1c"
-                                    : "#475569",
-                                boxShadow:
-                                  "0 4px 10px rgba(0,0,0,0.12)",
-                              },
-                          }}
-                        >
-                          Backlogs :{" "}
-                          {backlogCount}
-                        </Button>
+  onClick={() =>
+    handleOpenBacklogDetails(result)
+  }
+  sx={{
+    minWidth: { xs: 105, sm: 125 },
+    borderRadius: 2.5,
+    backgroundColor: "#fee2e2",
+    color: "#dc2626",
+    textTransform: "none",
+    fontWeight: 700,
+    fontSize: { xs: 12, sm: 12.5 },
+    fontFamily: FONT_FAMILY,
+    boxShadow: "none",
+    px: { xs: 1.5, sm: 2 },
+    py: 1,
+
+    "&:hover": {
+      backgroundColor: "#fecaca",
+      boxShadow:
+        "0 4px 10px rgba(220,38,38,0.12)",
+    },
+  }}
+>
+  Backlogs :{" "}
+  {backlogCount}
+</Button>
                       </Box>
                     ) : (
                       <Typography
