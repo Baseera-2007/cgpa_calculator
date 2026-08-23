@@ -16,15 +16,20 @@ import {
   TableRow,
   TableCell,
   TableBody,
+  Divider,
 } from "@mui/material";
 
-import SchoolIcon from "@mui/icons-material/School";
-import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn";
-import DeleteIcon from "@mui/icons-material/Delete";
-import IconButton from "@mui/material/IconButton";
+import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
+import AssignmentTurnedInOutlinedIcon from "@mui/icons-material/AssignmentTurnedInOutlined";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutlineOutlined";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import WcOutlinedIcon from "@mui/icons-material/WcOutlined";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
-import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
-import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import IconButton from "@mui/material/IconButton";
 
 function StudentProfile() {
   const [student, setStudent] = useState(null);
@@ -33,9 +38,11 @@ function StudentProfile() {
   const [openSGPA, setOpenSGPA] = useState(false);
   const [openBacklogs, setOpenBacklogs] = useState(false);
 
-  const [selectedSemester, setSelectedSemester] = useState(null);
+  const [selectedSemester, setSelectedSemester] =
+    useState(null);
 
-  const registerNumber = localStorage.getItem("register_number");
+  const registerNumber =
+    localStorage.getItem("register_number");
 
   useEffect(() => {
     fetchStudent();
@@ -47,14 +54,13 @@ function StudentProfile() {
 
   const fetchStudent = async () => {
     try {
-      const response = await fetch(
-        "/api/students"
-      );
+      const response = await fetch("/api/students");
 
       const students = await response.json();
 
       const currentStudent = students.find(
-        (s) => s.register_number === registerNumber
+        (s) =>
+          s.register_number === registerNumber
       );
 
       if (!currentStudent) {
@@ -73,9 +79,8 @@ function StudentProfile() {
         `/api/student/${currentStudent.id}/arrear-history`
       );
 
-      const historyData = await historyResponse.json();
-
-      console.log("Arrear History:", historyData);
+      const historyData =
+        await historyResponse.json();
 
       setArrearHistory(historyData);
     } catch (error) {
@@ -94,14 +99,29 @@ function StudentProfile() {
 
     if (!confirmDelete) return;
 
-    await fetch(
-      `/api/semester/${id}`,
-      {
-        method: "DELETE",
-      }
-    );
+    try {
+      const response = await fetch(
+        `/api/semester/${id}`,
+        {
+          method: "DELETE",
+        }
+      );
 
-    window.location.reload();
+      if (!response.ok) {
+        throw new Error(
+          "Failed to delete semester"
+        );
+      }
+
+      window.location.reload();
+    } catch (error) {
+      console.error(
+        "Error deleting semester:",
+        error
+      );
+
+      alert("Unable to delete semester.");
+    }
   };
 
   // ==========================================================
@@ -109,41 +129,128 @@ function StudentProfile() {
   // ==========================================================
 
   if (!student) {
-    return <Typography>Loading...</Typography>;
+    return (
+      <Box
+        sx={{
+          minHeight: "100vh",
+          backgroundColor: "#f6f8fc",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily:
+            "'Inter', 'Segoe UI', Arial, sans-serif",
+        }}
+      >
+        <Typography
+          sx={{
+            color: "#64748b",
+            fontSize: "15px",
+            fontWeight: 500,
+          }}
+        >
+          Loading profile...
+        </Typography>
+      </Box>
+    );
   }
 
   // ==========================================================
-  // SUMMARY CALCULATIONS
+  // SEMESTER RESULTS
   // ==========================================================
 
   const semesterResults =
     student.semester_results || [];
 
-  const completedSemesters =
-    semesterResults.length;
+  // ==========================================================
+  // PERSONAL INFORMATION FIELD
+  // ==========================================================
 
-  const totalBacklogs =
-    semesterResults.reduce(
-      (total, semester) => {
-        const backlogCount =
-          (semester.subjects || []).filter(
-            (sub) => {
-              const grade =
-                sub.grade?.trim().toUpperCase();
+  const InformationField = ({
+    icon,
+    label,
+    value,
+    iconColor = "#315aa8",
+    iconBackground = "#edf3ff",
+  }) => (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1.4,
 
-              return (
-                grade === "RA" ||
-                grade === "U" ||
-                grade === "F" ||
-                grade === "FAIL"
-              );
-            }
-          ).length;
+        py: 1.5,
+        px: 0.8,
 
-        return total + backlogCount;
-      },
-      0
-    );
+        minWidth: 0,
+
+        borderBottom:
+          "1px solid #edf1f6",
+
+        transition: "all 0.2s ease",
+
+        "&:hover": {
+          borderBottomColor: "#cbd9ed",
+        },
+      }}
+    >
+      {/* ICON */}
+
+      <Box
+        sx={{
+          width: 34,
+          height: 34,
+
+          borderRadius: "50%",
+
+          backgroundColor:
+            iconBackground,
+
+          color: iconColor,
+
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+
+          flexShrink: 0,
+        }}
+      >
+        {icon}
+      </Box>
+
+      {/* INFORMATION */}
+
+      <Box
+        sx={{
+          minWidth: 0,
+          flex: 1,
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: "11.5px",
+            color: "#718096",
+            fontWeight: 500,
+            mb: 0.25,
+            letterSpacing: "0.2px",
+          }}
+        >
+          {label}
+        </Typography>
+
+        <Typography
+          sx={{
+            fontSize: "14px",
+            color: "#1f3556",
+            fontWeight: 650,
+            lineHeight: 1.35,
+            wordBreak: "break-word",
+          }}
+        >
+          {value || "-"}
+        </Typography>
+      </Box>
+    </Box>
+  );
 
   // ==========================================================
   // RETURN
@@ -152,377 +259,501 @@ function StudentProfile() {
   return (
     <Box
       sx={{
-        p: { xs: 2, md: 3 },
-        backgroundColor: "#f8fafc",
         minHeight: "100vh",
+
+        backgroundColor: "#f6f8fc",
+
+        px: {
+          xs: 2,
+          sm: 3,
+          md: 4,
+        },
+
+        py: {
+          xs: 2.5,
+          md: 3.5,
+        },
+
         fontFamily:
-          "Segoe UI, Inter, Arial, sans-serif",
+          "'Inter', 'Segoe UI', Arial, sans-serif",
+
+        color: "#263449",
       }}
     >
 
       {/* ======================================================
-          PROFILE CARD
+          PROFILE HEADER
       ====================================================== */}
 
       <Paper
-        elevation={4}
+        elevation={0}
         sx={{
-          p: { xs: 3, md: 4 },
-          borderRadius: 4,
+          p: {
+            xs: 2.5,
+            sm: 3,
+            md: 3.5,
+          },
+
+          borderRadius: 3,
+
           background:
-            "linear-gradient(135deg, #1e3a8a, #2563eb)",
-          color: "#fff",
+            "linear-gradient(135deg, #173b7a 0%, #2d63b3 100%)",
+
+          color: "#ffffff",
+
           mb: 3,
+
+          border:
+            "1px solid rgba(255,255,255,0.08)",
+
+          boxShadow:
+            "0 8px 24px rgba(30,58,138,0.16)",
         }}
       >
-        <Grid
-          container
-          spacing={3}
-          alignItems="center"
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+
+            gap: {
+              xs: 2,
+              sm: 2.5,
+            },
+
+            flexDirection: {
+              xs: "column",
+              sm: "row",
+            },
+
+            textAlign: {
+              xs: "center",
+              sm: "left",
+            },
+          }}
         >
 
           {/* AVATAR */}
 
-          <Grid item xs={12} sm={3} md={2}>
-            <Avatar
-              sx={{
-                width: 100,
-                height: 100,
-                bgcolor: "#fff",
-                color: "#1e3a8a",
-                fontSize: 45,
-                fontWeight: "bold",
-                mx: {
-                  xs: "auto",
-                  sm: 0,
-                },
-              }}
-            >
-              {student.student_name?.charAt(0)}
-            </Avatar>
-          </Grid>
+          <Avatar
+            sx={{
+              width: {
+                xs: 78,
+                sm: 88,
+              },
 
-          {/* STUDENT DETAILS */}
+              height: {
+                xs: 78,
+                sm: 88,
+              },
 
-          <Grid item xs={12} sm={9} md={10}>
+              bgcolor: "#ffffff",
+
+              color: "#214a8c",
+
+              fontSize: {
+                xs: 32,
+                sm: 36,
+              },
+
+              fontWeight: 700,
+
+              border:
+                "4px solid rgba(255,255,255,0.18)",
+
+              boxShadow:
+                "0 4px 14px rgba(0,0,0,0.12)",
+            }}
+          >
+            {student.student_name?.charAt(0)}
+          </Avatar>
+
+          {/* NAME + CGPA */}
+
+          <Box
+            sx={{
+              flex: 1,
+            }}
+          >
             <Typography
               sx={{
+                fontFamily:
+                  "'Times New Roman', Times, serif",
+
                 fontSize: {
-                  xs: "28px",
-                  md: "32px",
+                  xs: "25px",
+                  sm: "29px",
+                  md: "31px",
                 },
-                fontWeight: "bold",
-                lineHeight: 1.2,
-                mb: 1.5,
+
+                fontWeight: 700,
+
+                letterSpacing: "0px",
+
+                lineHeight: 1.25,
+
+                mb: 0.8,
               }}
             >
               {student.student_name}
             </Typography>
 
-            <Typography sx={{ mb: 0.5 }}>
-              Register No :{" "}
-              {student.register_number}
-            </Typography>
-
-            <Typography sx={{ mb: 0.5 }}>
-              Department :{" "}
-              {student.department}
-            </Typography>
-
-            <Typography sx={{ mb: 0.5 }}>
-              Batch : {student.batch}
-            </Typography>
-
-            <Typography sx={{ mb: 0.5 }}>
-              Section : A
-            </Typography>
-
             <Typography
               sx={{
-                mt: 2,
-                fontSize: "22px",
-                fontWeight: "bold",
-                color: "#FFD54F",
+                fontFamily:
+                  "'Times New Roman', Times, serif",
+
+                fontSize: {
+                  xs: "16px",
+                  sm: "18px",
+                },
+
+                color: "#dbeafe",
+
+                fontWeight: 600,
+
+                letterSpacing: "0.3px",
               }}
             >
               CGPA :{" "}
-              {Number(
-                student.current_cgpa
-              ).toFixed(3)}
-            </Typography>
-          </Grid>
-        </Grid>
-      </Paper>
-
-      {/* ======================================================
-          ACADEMIC SUMMARY
-      ====================================================== */}
-
-      <Grid
-        container
-        spacing={2}
-        sx={{
-          mb: 4,
-        }}
-      >
-
-        {/* SEMESTERS */}
-
-        <Grid item xs={12} sm={4}>
-          <Paper
-            elevation={2}
-            sx={{
-              p: 2.5,
-              borderRadius: 3,
-              border:
-                "1px solid #dbeafe",
-              backgroundColor:
-                "#ffffff",
-              display: "flex",
-              alignItems: "center",
-              gap: 2,
-              minHeight: 96,
-            }}
-          >
-            <Box
-              sx={{
-                width: 48,
-                height: 48,
-                borderRadius: 2,
-                backgroundColor:
-                  "#eff6ff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent:
-                  "center",
-                flexShrink: 0,
-              }}
-            >
-              <GroupsOutlinedIcon
+              <Box
+                component="span"
                 sx={{
-                  color: "#2563eb",
-                  fontSize: 27,
-                }}
-              />
-            </Box>
-
-            <Box>
-              <Typography
-                sx={{
-                  fontSize: "13px",
-                  color: "#64748b",
-                  mb: 0.5,
-                }}
-              >
-                Semesters
-              </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: "24px",
-                  fontWeight: "bold",
-                  color: "#1e293b",
-                }}
-              >
-                {completedSemesters}
-              </Typography>
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* CURRENT CGPA */}
-
-        <Grid item xs={12} sm={4}>
-          <Paper
-            elevation={2}
-            sx={{
-              p: 2.5,
-              borderRadius: 3,
-              border:
-                "1px solid #dbeafe",
-              backgroundColor:
-                "#ffffff",
-              display: "flex",
-              alignItems: "center",
-              gap: 2,
-              minHeight: 96,
-            }}
-          >
-            <Box
-              sx={{
-                width: 48,
-                height: 48,
-                borderRadius: 2,
-                backgroundColor:
-                  "#eff6ff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent:
-                  "center",
-                flexShrink: 0,
-              }}
-            >
-              <TrendingUpOutlinedIcon
-                sx={{
-                  color: "#2563eb",
-                  fontSize: 27,
-                }}
-              />
-            </Box>
-
-            <Box>
-              <Typography
-                sx={{
-                  fontSize: "13px",
-                  color: "#64748b",
-                  mb: 0.5,
-                }}
-              >
-                Current CGPA
-              </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: "24px",
-                  fontWeight: "bold",
-                  color: "#1e3a8a",
+                  color: "#ffffff",
+                  fontWeight: 700,
                 }}
               >
                 {Number(
                   student.current_cgpa
                 ).toFixed(3)}
-              </Typography>
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* BACKLOGS */}
-
-        <Grid item xs={12} sm={4}>
-          <Paper
-            elevation={2}
-            sx={{
-              p: 2.5,
-              borderRadius: 3,
-              border:
-                "1px solid #fee2e2",
-              backgroundColor:
-                "#ffffff",
-              display: "flex",
-              alignItems: "center",
-              gap: 2,
-              minHeight: 96,
-            }}
-          >
-            <Box
-              sx={{
-                width: 48,
-                height: 48,
-                borderRadius: 2,
-                backgroundColor:
-                  "#fef2f2",
-                display: "flex",
-                alignItems: "center",
-                justifyContent:
-                  "center",
-                flexShrink: 0,
-              }}
-            >
-              <WarningAmberOutlinedIcon
-                sx={{
-                  color: "#dc2626",
-                  fontSize: 27,
-                }}
-              />
-            </Box>
-
-            <Box>
-              <Typography
-                sx={{
-                  fontSize: "13px",
-                  color: "#64748b",
-                  mb: 0.5,
-                }}
-              >
-                Backlogs
-              </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: "24px",
-                  fontWeight: "bold",
-                  color: "#dc2626",
-                }}
-              >
-                {totalBacklogs}
-              </Typography>
-            </Box>
-          </Paper>
-        </Grid>
-      </Grid>
+              </Box>
+            </Typography>
+          </Box>
+        </Box>
+      </Paper>
 
       {/* ======================================================
-          SEMESTER PERFORMANCE
+          PERSONAL INFORMATION
       ====================================================== */}
 
       <Paper
-        elevation={3}
+        elevation={0}
         sx={{
-          p: { xs: 2.5, md: 4 },
-          borderRadius: 4,
+          p: {
+            xs: 2.2,
+            sm: 3,
+            md: 3.5,
+          },
+
+          borderRadius: 3,
+
           backgroundColor: "#ffffff",
-          mt: 1,
+
+          border:
+            "1px solid #e5eaf1",
+
+          boxShadow:
+            "0 3px 12px rgba(15,23,42,0.05)",
+
+          mb: 3,
         }}
       >
 
-        {/* SECTION HEADER */}
+        {/* HEADER */}
 
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1,
-            mb: 3,
-            pb: 2,
-            borderBottom:
-              "2px solid #E5E7EB",
+            gap: 1.3,
+            mb: 2.5,
           }}
         >
-          <SchoolIcon
+          <Box
             sx={{
-              color: "#1e3a8a",
-              fontSize: 34,
-            }}
-          />
+              width: 40,
+              height: 40,
 
-          <Typography
-            sx={{
-              fontSize: {
-                xs: "23px",
-                md: "28px",
-              },
-              fontWeight: "bold",
-              color: "#1e3a8a",
+              borderRadius: 2,
+
+              backgroundColor: "#eaf1ff",
+
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
-            Semester Performance
-          </Typography>
+            <PersonOutlineIcon
+              sx={{
+                color: "#285bb5",
+                fontSize: 23,
+              }}
+            />
+          </Box>
+
+          <Box>
+            <Typography
+              sx={{
+                fontSize: {
+                  xs: "19px",
+                  md: "21px",
+                },
+
+                fontWeight: 700,
+
+                color: "#1e467f",
+
+                lineHeight: 1.3,
+              }}
+            >
+              Personal Information
+            </Typography>
+
+            <Typography
+              sx={{
+                fontSize: "12px",
+                color: "#7b8ba3",
+                mt: 0.2,
+              }}
+            >
+              Student profile details
+            </Typography>
+          </Box>
         </Box>
 
-        {/* SEMESTERS */}
+        <Divider
+          sx={{
+            mb: 2,
+            borderColor: "#e5eaf1",
+          }}
+        />
+
+        {/* INFORMATION GRID */}
+
+        <Grid
+          container
+          columnSpacing={{
+            xs: 1.5,
+            sm: 3,
+            md: 4,
+          }}
+          rowSpacing={0}
+        >
+
+          <Grid item xs={12} sm={6}>
+            <InformationField
+              icon={
+                <PersonOutlineIcon
+                  sx={{ fontSize: 18 }}
+                />
+              }
+              label="Name"
+              value={student.student_name}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <InformationField
+              icon={
+                <BadgeOutlinedIcon
+                  sx={{ fontSize: 18 }}
+                />
+              }
+              label="Register Number"
+              value={
+                student.register_number
+              }
+              iconColor="#6a4db5"
+              iconBackground="#f1edff"
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <InformationField
+              icon={
+                <CalendarMonthOutlinedIcon
+                  sx={{ fontSize: 18 }}
+                />
+              }
+              label="Batch"
+              value={student.batch}
+              iconColor="#b26b22"
+              iconBackground="#fff4e8"
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <InformationField
+              icon={
+                <WcOutlinedIcon
+                  sx={{ fontSize: 18 }}
+                />
+              }
+              label="Gender"
+              value={student.gender}
+              iconColor="#a44f79"
+              iconBackground="#fff0f6"
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <InformationField
+              icon={
+                <EmailOutlinedIcon
+                  sx={{ fontSize: 18 }}
+                />
+              }
+              label="Email"
+              value={student.email}
+              iconColor="#247a72"
+              iconBackground="#eaf8f6"
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <InformationField
+              icon={
+                <BusinessOutlinedIcon
+                  sx={{ fontSize: 18 }}
+                />
+              }
+              label="Department"
+              value={
+                student.department || "CSBS"
+              }
+              iconColor="#315aa8"
+              iconBackground="#edf3ff"
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <InformationField
+              icon={
+                <GroupsOutlinedIcon
+                  sx={{ fontSize: 18 }}
+                />
+              }
+              label="Section"
+              value={
+                student.section || "A"
+              }
+              iconColor="#805c2e"
+              iconBackground="#fff5e8"
+            />
+          </Grid>
+
+        </Grid>
+      </Paper>
+
+      {/* ======================================================
+          ACADEMIC INFORMATION
+      ====================================================== */}
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: {
+            xs: 2.2,
+            sm: 3,
+            md: 3.5,
+          },
+
+          borderRadius: 3,
+
+          backgroundColor: "#ffffff",
+
+          border:
+            "1px solid #e5eaf1",
+
+          boxShadow:
+            "0 3px 12px rgba(15,23,42,0.05)",
+        }}
+      >
+
+        {/* HEADER */}
+
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1.3,
+            mb: 2.5,
+          }}
+        >
+          <Box
+            sx={{
+              width: 40,
+              height: 40,
+
+              borderRadius: 2,
+
+              backgroundColor: "#eaf1ff",
+
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <SchoolOutlinedIcon
+              sx={{
+                color: "#285bb5",
+                fontSize: 23,
+              }}
+            />
+          </Box>
+
+          <Box>
+            <Typography
+              sx={{
+                fontSize: {
+                  xs: "19px",
+                  md: "21px",
+                },
+
+                fontWeight: 700,
+
+                color: "#1e467f",
+
+                lineHeight: 1.3,
+              }}
+            >
+              Academic Information
+            </Typography>
+
+            <Typography
+              sx={{
+                fontSize: "12px",
+                color: "#7b8ba3",
+                mt: 0.2,
+              }}
+            >
+              Semester-wise academic performance
+            </Typography>
+          </Box>
+        </Box>
+
+        <Divider
+          sx={{
+            mb: 2.5,
+            borderColor: "#e5eaf1",
+          }}
+        />
+
+        {/* ==================================================
+            SEMESTERS
+        ================================================== */}
 
         {[1, 2, 3, 4, 5, 6, 7, 8].map(
           (semester) => {
 
             const result =
-              student.semester_results.find(
+              semesterResults.find(
                 (sem) =>
                   sem.semester === semester
               );
 
             const backlogCount =
               result
-                ? result.subjects.filter(
+                ? (result.subjects || []).filter(
                     (sub) => {
                       const grade =
                         sub.grade
@@ -540,73 +771,100 @@ function StudentProfile() {
                 : 0;
 
             return (
-              <Paper
+              <Box
                 key={semester}
-                elevation={1}
                 sx={{
+                  mb:
+                    semester === 8
+                      ? 0
+                      : 1.4,
+
                   p: {
-                    xs: 2,
-                    md: 2.5,
+                    xs: 1.7,
+                    sm: 2,
                   },
-                  mb: 2,
-                  borderRadius: 3,
+
+                  borderRadius: 2.5,
+
                   border:
-                    "1px solid #e2e8f0",
+                    "1px solid #dfe6ef",
+
                   backgroundColor:
-                    "#ffffff",
+                    result
+                      ? "#ffffff"
+                      : "#fafbfd",
+
                   display: "flex",
+
                   justifyContent:
                     "space-between",
-                  alignItems: "center",
+
+                  alignItems:
+                    "center",
+
                   gap: 2,
+
                   flexWrap: "wrap",
+
                   transition:
                     "all 0.2s ease",
 
                   "&:hover": {
                     borderColor:
-                      "#bfdbfe",
+                      result
+                        ? "#b8ccec"
+                        : "#dfe6ef",
+
+                    backgroundColor:
+                      result
+                        ? "#fbfdff"
+                        : "#fafbfd",
+
                     boxShadow:
-                      "0 4px 12px rgba(30,58,138,0.08)",
+                      result
+                        ? "0 4px 12px rgba(30,58,138,0.07)"
+                        : "none",
                   },
                 }}
               >
 
-                {/* SEMESTER NAME */}
+                {/* SEMESTER INFO */}
 
                 <Box
                   sx={{
                     display: "flex",
-                    alignItems:
-                      "center",
-                    gap: 2,
+                    alignItems: "center",
+                    gap: 1.5,
                     minWidth: 180,
                   }}
                 >
                   <Box
                     sx={{
-                      width: 42,
-                      height: 42,
+                      width: 40,
+                      height: 40,
+
                       borderRadius: 2,
+
                       backgroundColor:
                         result
-                          ? "#eff6ff"
-                          : "#f8fafc",
+                          ? "#eaf1ff"
+                          : "#f1f4f8",
+
                       display: "flex",
-                      alignItems:
-                        "center",
-                      justifyContent:
-                        "center",
+                      alignItems: "center",
+                      justifyContent: "center",
+
                       flexShrink: 0,
                     }}
                   >
-                    <AssignmentTurnedInIcon
+                    <AssignmentTurnedInOutlinedIcon
                       sx={{
                         color:
                           result
-                            ? "#2563eb"
-                            : "#94a3b8",
-                        fontSize: 23,
+                            ? "#2860bd"
+                            : "#9aa5b5",
+
+                        fontSize: 21,
                       }}
                     />
                   </Box>
@@ -614,45 +872,66 @@ function StudentProfile() {
                   <Box>
                     <Typography
                       sx={{
-                        fontWeight:
-                          "bold",
-                        color:
-                          "#1e293b",
                         fontSize:
-                          "16px",
+                          "14.5px",
+
+                        fontWeight: 650,
+
+                        color:
+                          "#203958",
+
+                        lineHeight: 1.3,
                       }}
                     >
                       Semester{" "}
                       {semester}
                     </Typography>
 
-                    {/* COMPLETED ONLY */}
-                    {result && (
+                    {result ? (
                       <Typography
                         sx={{
                           fontSize:
-                            "12px",
+                            "11.5px",
+
                           color:
-                            "#16a34a",
+                            "#198754",
+
                           fontWeight:
-                            600,
+                            700,
+
                           mt: 0.3,
                         }}
                       >
                         Completed
                       </Typography>
+                    ) : (
+                      <Typography
+                        sx={{
+                          fontSize:
+                            "11.5px",
+
+                          color:
+                            "#9aa5b5",
+
+                          fontWeight:
+                            500,
+
+                          mt: 0.3,
+                        }}
+                      >
+                        Not uploaded
+                      </Typography>
                     )}
                   </Box>
                 </Box>
 
-                {/* SEMESTER ACTIONS */}
+                {/* ACTIONS */}
 
                 {result ? (
                   <Box
                     sx={{
-                      display:
-                        "flex",
-                      gap: 1,
+                      display: "flex",
+                      gap: 0.8,
                       alignItems:
                         "center",
                       flexWrap:
@@ -665,101 +944,229 @@ function StudentProfile() {
                     {/* SGPA */}
 
                     <Button
-  onClick={() => {
-    setSelectedSemester(result);
-    setOpenSGPA(true);
-  }}
-  sx={{
-    borderRadius: 2.5,
-    textTransform: "none",
-    fontWeight: "bold",
-    backgroundColor: "#dcfce7",
-    color: "#15803d",
-    px: { xs: 1.5, sm: 2 },
-    py: 1,
-    minWidth: { xs: 105, sm: 125 },
-    fontSize: { xs: "13px", sm: "14px" },
-    boxShadow: "none",
+                      onClick={() => {
+                        setSelectedSemester(
+                          result
+                        );
 
-    "&:hover": {
-      backgroundColor: "#bbf7d0",
-      boxShadow: "none",
-    },
-  }}
->
-  SGPA :{" "}
-  {Number(result.sgpa).toFixed(3)}
-</Button>
+                        setOpenSGPA(true);
+                      }}
+                      sx={{
+                        borderRadius: 2,
+
+                        textTransform:
+                          "none",
+
+                        fontWeight: 700,
+
+                        backgroundColor:
+                          "#e8f0ff",
+
+                        color:
+                          "#2459a8",
+
+                        border:
+                          "1px solid #cddcff",
+
+                        px: {
+                          xs: 1.4,
+                          sm: 1.8,
+                        },
+
+                        py: 0.8,
+
+                        minWidth: {
+                          xs: 100,
+                          sm: 115,
+                        },
+
+                        fontSize: {
+                          xs: "12px",
+                          sm: "13px",
+                        },
+
+                        boxShadow:
+                          "none",
+
+                        "&:hover": {
+                          backgroundColor:
+                            "#dbe7ff",
+
+                          borderColor:
+                            "#b9ccf5",
+
+                          boxShadow:
+                            "0 2px 7px rgba(37,88,168,0.12)",
+                        },
+                      }}
+                    >
+                      SGPA{" "}
+                      <Box
+                        component="span"
+                        sx={{
+                          ml: 0.5,
+                          fontWeight:
+                            800,
+                        }}
+                      >
+                        {Number(
+                          result.sgpa
+                        ).toFixed(3)}
+                      </Box>
+                    </Button>
 
                     {/* BACKLOGS */}
 
                     <Button
-  onClick={() => {
-    setSelectedSemester(result);
-    setOpenBacklogs(true);
-  }}
-  sx={{
-    borderRadius: 2.5,
-    textTransform: "none",
-    fontWeight: "bold",
-    backgroundColor: "#fee2e2",
-    color: "#dc2626",
-    px: { xs: 1.5, sm: 2 },
-    py: 1,
-    minWidth: { xs: 105, sm: 125 },
-    fontSize: { xs: "13px", sm: "14px" },
-    boxShadow: "none",
+                      onClick={() => {
+                        setSelectedSemester(
+                          result
+                        );
 
-    "&:hover": {
-      backgroundColor: "#fecaca",
-      boxShadow: "none",
-    },
-  }}
->
-  Backlogs :{" "}
-  {backlogCount}
-</Button>
+                        setOpenBacklogs(
+                          true
+                        );
+                      }}
+                      sx={{
+                        borderRadius: 2,
+
+                        textTransform:
+                          "none",
+
+                        fontWeight: 700,
+
+                        backgroundColor:
+                          backlogCount > 0
+                            ? "#fff0f0"
+                            : "#e9f7ef",
+
+                        color:
+                          backlogCount > 0
+                            ? "#c62828"
+                            : "#198754",
+
+                        border:
+                          backlogCount > 0
+                            ? "1px solid #f2caca"
+                            : "1px solid #c9ead6",
+
+                        px: {
+                          xs: 1.4,
+                          sm: 1.8,
+                        },
+
+                        py: 0.8,
+
+                        minWidth: {
+                          xs: 100,
+                          sm: 115,
+                        },
+
+                        fontSize: {
+                          xs: "12px",
+                          sm: "13px",
+                        },
+
+                        boxShadow:
+                          "none",
+
+                        "&:hover": {
+                          backgroundColor:
+                            backlogCount > 0
+                              ? "#ffe2e2"
+                              : "#dff3e7",
+
+                          borderColor:
+                            backlogCount > 0
+                              ? "#eab5b5"
+                              : "#b7dfc7",
+
+                          boxShadow:
+                            "0 2px 7px rgba(0,0,0,0.06)",
+                        },
+                      }}
+                    >
+                      Backlogs{" "}
+                      <Box
+                        component="span"
+                        sx={{
+                          ml: 0.5,
+                          fontWeight:
+                            800,
+                        }}
+                      >
+                        {backlogCount}
+                      </Box>
+                    </Button>
 
                     {/* DELETE */}
 
                     <IconButton
-                      color="error"
                       onClick={() =>
                         handleDeleteSemester(
                           result.id
                         )
                       }
                       sx={{
-                        ml: 0.5,
+                        width: 38,
+                        height: 38,
+
+                        ml: 0.4,
+
+                        color:
+                          "#d14343",
+
+                        backgroundColor:
+                          "#fff1f1",
+
+                        border:
+                          "1px solid #f2d0d0",
+
+                        "&:hover": {
+                          color:
+                            "#b91c1c",
+
+                          backgroundColor:
+                            "#ffe1e1",
+
+                          borderColor:
+                            "#e9b5b5",
+
+                          transform:
+                            "scale(1.04)",
+                        },
+
+                        transition:
+                          "all 0.2s ease",
                       }}
                     >
-                      <DeleteIcon />
+                      <DeleteOutlineIcon
+                        sx={{
+                          fontSize: 20,
+                        }}
+                      />
                     </IconButton>
                   </Box>
                 ) : (
-
-                  /* ONLY ONE NOT UPLOADED ON RIGHT */
-
                   <Typography
                     sx={{
                       color:
-                        "#94a3b8",
-                      fontWeight:
-                        600,
-                      fontSize:
-                        "14px",
+                        "#a1aab7",
+
+                      fontWeight: 500,
+
+                      fontSize: "12px",
+
                       marginLeft:
                         "auto",
-                      whiteSpace:
-                        "nowrap",
+
+                      mr: 1,
                     }}
                   >
                     Not Uploaded
                   </Typography>
-
                 )}
-
-              </Paper>
+              </Box>
             );
           }
         )}
@@ -776,11 +1183,17 @@ function StudentProfile() {
         }
         fullWidth
         maxWidth="md"
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+          },
+        }}
       >
         <DialogTitle
           sx={{
-            fontWeight: "bold",
-            color: "#1e3a8a",
+            fontWeight: 700,
+            color: "#263b63",
+            fontSize: "20px",
           }}
         >
           Semester{" "}
@@ -794,10 +1207,9 @@ function StudentProfile() {
               sx={{
                 "& .MuiTableCell-head": {
                   backgroundColor:
-                    "#2563eb",
+                    "#315aa8",
                   color: "#fff",
-                  fontWeight:
-                    "bold",
+                  fontWeight: 600,
                 },
               }}
             >
@@ -817,29 +1229,21 @@ function StudentProfile() {
             </TableHead>
 
             <TableBody>
-              {selectedSemester?.subjects.map(
+              {selectedSemester?.subjects?.map(
                 (sub, index) => (
-                  <TableRow
-                    key={index}
-                  >
+                  <TableRow key={index}>
                     <TableCell>
-                      {
-                        sub.subject_code
-                      }
+                      {sub.subject_code}
                     </TableCell>
 
                     <TableCell>
-                      {
-                        sub.subject_name
-                      }
+                      {sub.subject_name}
                     </TableCell>
 
                     <TableCell
                       sx={{
-                        fontWeight:
-                          "bold",
-                        color:
-                          "#1e3a8a",
+                        fontWeight: 700,
+                        color: "#315aa8",
                       }}
                     >
                       {sub.grade}
@@ -851,13 +1255,20 @@ function StudentProfile() {
           </Table>
         </DialogContent>
 
-        <DialogActions>
+        <DialogActions
+          sx={{
+            p: 2,
+          }}
+        >
           <Button
-            variant="contained"
-            color="error"
             onClick={() =>
               setOpenSGPA(false)
             }
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              color: "#315aa8",
+            }}
           >
             Close
           </Button>
@@ -875,11 +1286,17 @@ function StudentProfile() {
         }
         fullWidth
         maxWidth="md"
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+          },
+        }}
       >
         <DialogTitle
           sx={{
-            fontWeight: "bold",
-            color: "#1e3a8a",
+            fontWeight: 700,
+            color: "#263b63",
+            fontSize: "20px",
           }}
         >
           Semester{" "}
@@ -888,17 +1305,20 @@ function StudentProfile() {
         </DialogTitle>
 
         <DialogContent
-          sx={{ mt: 1 }}
+          sx={{
+            mt: 1,
+          }}
         >
           <Table>
             <TableHead
               sx={{
                 "& .MuiTableCell-head": {
                   backgroundColor:
-                    "#2563eb",
+                    "#315aa8",
+
                   color: "#fff",
-                  fontWeight:
-                    "bold",
+
+                  fontWeight: 600,
                 },
               }}
             >
@@ -921,8 +1341,8 @@ function StudentProfile() {
 
               {/* CURRENT BACKLOGS */}
 
-              {selectedSemester?.subjects.filter(
-                (sub) => {
+              {selectedSemester?.subjects
+                ?.filter((sub) => {
                   const grade =
                     sub.grade
                       ?.trim()
@@ -934,11 +1354,11 @@ function StudentProfile() {
                     grade === "F" ||
                     grade === "FAIL"
                   );
-                }
-              ).length > 0 ? (
+                })
+                .length > 0 ? (
 
                 selectedSemester?.subjects
-                  .filter((sub) => {
+                  ?.filter((sub) => {
                     const grade =
                       sub.grade
                         ?.trim()
@@ -958,23 +1378,18 @@ function StudentProfile() {
                       }
                     >
                       <TableCell>
-                        {
-                          sub.subject_code
-                        }
+                        {sub.subject_code}
                       </TableCell>
 
                       <TableCell>
-                        {
-                          sub.subject_name
-                        }
+                        {sub.subject_name}
                       </TableCell>
 
                       <TableCell
                         sx={{
                           color:
-                            "red",
-                          fontWeight:
-                            "bold",
+                            "#c62828",
+                          fontWeight: 700,
                         }}
                       >
                         {sub.grade}
@@ -983,18 +1398,14 @@ function StudentProfile() {
                   ))
 
               ) : (
-
                 <TableRow>
                   <TableCell
                     colSpan={3}
                     align="center"
                     sx={{
-                      color:
-                        "green",
-                      fontWeight:
-                        "bold",
-                      fontSize:
-                        "18px",
+                      color: "#198754",
+                      fontWeight: 600,
+                      fontSize: "15px",
                       py: 3,
                     }}
                   >
@@ -1002,7 +1413,6 @@ function StudentProfile() {
                     Backlogs
                   </TableCell>
                 </TableRow>
-
               )}
 
               {/* CLEARED ARREAR HISTORY */}
@@ -1024,19 +1434,22 @@ function StudentProfile() {
                       colSpan={3}
                       sx={{
                         bgcolor:
-                          "#E8F5E9",
+                          "#eaf7ef",
+
                         color:
-                          "#2E7D32",
+                          "#287346",
+
                         fontWeight:
-                          "bold",
+                          700,
+
                         textAlign:
                           "center",
+
                         fontSize:
-                          "16px",
+                          "14px",
                       }}
                     >
-                      Previously
-                      Cleared
+                      Previously Cleared
                       Arrears
                     </TableCell>
                   </TableRow>
@@ -1051,44 +1464,41 @@ function StudentProfile() {
                           selectedSemester?.semester
                         )
                     )
-                    .map(
-                      (item) => (
-                        <TableRow
-                          key={
-                            item.id
+                    .map((item) => (
+                      <TableRow
+                        key={item.id}
+                      >
+                        <TableCell>
+                          {
+                            item.subject_code
                           }
+                        </TableCell>
+
+                        <TableCell>
+                          {
+                            item.subject_name
+                          }
+                        </TableCell>
+
+                        <TableCell
+                          sx={{
+                            color:
+                              "#198754",
+
+                            fontWeight:
+                              700,
+                          }}
                         >
-                          <TableCell>
-                            {
-                              item.subject_code
-                            }
-                          </TableCell>
-
-                          <TableCell>
-                            {
-                              item.subject_name
-                            }
-                          </TableCell>
-
-                          <TableCell
-                            sx={{
-                              color:
-                                "green",
-                              fontWeight:
-                                "bold",
-                            }}
-                          >
-                            {
-                              item.old_grade
-                            }{" "}
-                            →{" "}
-                            {
-                              item.new_grade
-                            }
-                          </TableCell>
-                        </TableRow>
-                      )
-                    )}
+                          {
+                            item.old_grade
+                          }{" "}
+                          →{" "}
+                          {
+                            item.new_grade
+                          }
+                        </TableCell>
+                      </TableRow>
+                    ))}
 
                   {/* ARREAR GPA */}
 
@@ -1097,12 +1507,8 @@ function StudentProfile() {
                       colSpan={2}
                       align="right"
                       sx={{
-                        fontWeight:
-                          "bold",
-                        color:
-                          "#1565C0",
-                        fontSize:
-                          "16px",
+                        fontWeight: 700,
+                        color: "#315aa8",
                       }}
                     >
                       Arrear GPA
@@ -1110,12 +1516,8 @@ function StudentProfile() {
 
                     <TableCell
                       sx={{
-                        color:
-                          "#1565C0",
-                        fontWeight:
-                          "bold",
-                        fontSize:
-                          "16px",
+                        color: "#315aa8",
+                        fontWeight: 700,
                       }}
                     >
                       {Number(
@@ -1127,9 +1529,7 @@ function StudentProfile() {
                             Number(
                               selectedSemester?.semester
                             )
-                        )
-                          ?.arrear_gpa ||
-                          0
+                        )?.arrear_gpa || 0
                       ).toFixed(3)}
                     </TableCell>
                   </TableRow>
@@ -1139,15 +1539,20 @@ function StudentProfile() {
           </Table>
         </DialogContent>
 
-        <DialogActions>
+        <DialogActions
+          sx={{
+            p: 2,
+          }}
+        >
           <Button
-            variant="contained"
-            color="error"
             onClick={() =>
-              setOpenBacklogs(
-                false
-              )
+              setOpenBacklogs(false)
             }
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              color: "#315aa8",
+            }}
           >
             Close
           </Button>
