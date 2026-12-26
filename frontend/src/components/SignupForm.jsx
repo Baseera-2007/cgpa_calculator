@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -27,16 +28,12 @@ function SignupForm() {
   const [formData, setFormData] = useState({
     username: "",
     role: "",
-
     registerNumber: "",
     facultyId: "",
-
     batch: "",
     gender: "",
-
-    department: "",
+    department: "CSBS",
     email: "",
-
     password: "",
     confirmPassword: "",
   });
@@ -67,10 +64,8 @@ function SignupForm() {
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify({
           username: formData.username,
-
           role: formData.role,
 
           register_number:
@@ -93,13 +88,9 @@ function SignupForm() {
               ? formData.gender
               : null,
 
-          department:
-            formData.role === "student"
-              ? "CSBS"
-              : null,
+          department: "CSBS",
 
           email: formData.email,
-
           password: formData.password,
         }),
       });
@@ -135,7 +126,6 @@ function SignupForm() {
         border: "1px solid #e5edf8",
       }}
     >
-      {/* Title */}
       <Typography
         variant="h4"
         align="center"
@@ -148,7 +138,6 @@ function SignupForm() {
         Create Account
       </Typography>
 
-      {/* Subtitle */}
       <Typography
         align="center"
         sx={{
@@ -161,14 +150,8 @@ function SignupForm() {
       </Typography>
 
       <Box component="form" onSubmit={handleSignup}>
-
         {/* Role */}
-        <FormControl
-          fullWidth
-          sx={{
-            mb: 2,
-          }}
-        >
+        <FormControl fullWidth sx={{ mb: 2 }}>
           <InputLabel>Register As</InputLabel>
 
           <Select
@@ -186,13 +169,8 @@ function SignupForm() {
               <em>Select Role</em>
             </MenuItem>
 
-            <MenuItem value="student">
-              Student
-            </MenuItem>
-
-            <MenuItem value="staff">
-              Faculty
-            </MenuItem>
+            <MenuItem value="student">Student</MenuItem>
+            <MenuItem value="staff">Faculty</MenuItem>
           </Select>
         </FormControl>
 
@@ -208,13 +186,7 @@ function SignupForm() {
           value={formData.username}
           onChange={handleChange}
           required
-          sx={{
-            mb: 2,
-            "& .MuiOutlinedInput-root": {
-              borderRadius: 2,
-              backgroundColor: "#fbfdff",
-            },
-          }}
+          sx={{ mb: 2 }}
         />
 
         {/* Student Fields */}
@@ -227,21 +199,10 @@ function SignupForm() {
               value={formData.registerNumber}
               onChange={handleChange}
               required
-              sx={{
-                mb: 2,
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
-                  backgroundColor: "#fbfdff",
-                },
-              }}
+              sx={{ mb: 2 }}
             />
 
-            <FormControl
-              fullWidth
-              sx={{
-                mb: 2,
-              }}
-            >
+            <FormControl fullWidth sx={{ mb: 2 }}>
               <InputLabel>Academic Batch</InputLabel>
 
               <Select
@@ -250,35 +211,18 @@ function SignupForm() {
                 label="Academic Batch"
                 onChange={handleChange}
                 required
-                sx={{
-                  borderRadius: 2,
-                  backgroundColor: "#fbfdff",
-                }}
               >
                 <MenuItem value="">
                   <em>Select Batch</em>
                 </MenuItem>
 
-                <MenuItem value="2023-2027">
-                  2023-2027
-                </MenuItem>
-
-                <MenuItem value="2024-2028">
-                  2024-2028
-                </MenuItem>
-
-                <MenuItem value="2025-2029">
-                  2025-2029
-                </MenuItem>
+                <MenuItem value="2023-2027">2023-2027</MenuItem>
+                <MenuItem value="2024-2028">2024-2028</MenuItem>
+                <MenuItem value="2025-2029">2025-2029</MenuItem>
               </Select>
             </FormControl>
 
-            <FormControl
-              fullWidth
-              sx={{
-                mb: 2,
-              }}
-            >
+            <FormControl fullWidth sx={{ mb: 2 }}>
               <InputLabel>Gender</InputLabel>
 
               <Select
@@ -287,26 +231,14 @@ function SignupForm() {
                 label="Gender"
                 onChange={handleChange}
                 required
-                sx={{
-                  borderRadius: 2,
-                  backgroundColor: "#fbfdff",
-                }}
               >
                 <MenuItem value="">
                   <em>Select Gender</em>
                 </MenuItem>
 
-                <MenuItem value="Male">
-                  Male
-                </MenuItem>
-
-                <MenuItem value="Female">
-                  Female
-                </MenuItem>
-
-                <MenuItem value="Other">
-                  Other
-                </MenuItem>
+                <MenuItem value="Male">Male</MenuItem>
+                <MenuItem value="Female">Female</MenuItem>
+                <MenuItem value="Other">Other</MenuItem>
               </Select>
             </FormControl>
           </>
@@ -321,13 +253,7 @@ function SignupForm() {
             value={formData.facultyId}
             onChange={handleChange}
             required
-            sx={{
-              mb: 2,
-              "& .MuiOutlinedInput-root": {
-                borderRadius: 2,
-                backgroundColor: "#fbfdff",
-              },
-            }}
+            sx={{ mb: 2 }}
           />
         )}
 
@@ -340,13 +266,7 @@ function SignupForm() {
           value={formData.email}
           onChange={handleChange}
           required
-          sx={{
-            mb: 2,
-            "& .MuiOutlinedInput-root": {
-              borderRadius: 2,
-              backgroundColor: "#fbfdff",
-            },
-          }}
+          sx={{ mb: 2 }}
         />
 
         {/* Password */}
@@ -358,27 +278,15 @@ function SignupForm() {
           value={formData.password}
           onChange={handleChange}
           required
-          sx={{
-            mb: 2,
-            "& .MuiOutlinedInput-root": {
-              borderRadius: 2,
-              backgroundColor: "#fbfdff",
-            },
-          }}
+          sx={{ mb: 2 }}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
                 <IconButton
-                  onClick={() =>
-                    setShowPassword(!showPassword)
-                  }
+                  onClick={() => setShowPassword(!showPassword)}
                   edge="end"
                 >
-                  {showPassword ? (
-                    <VisibilityOff />
-                  ) : (
-                    <Visibility />
-                  )}
+                  {showPassword ? <VisibilityOff /> : <Visibility />}
                 </IconButton>
               </InputAdornment>
             ),
@@ -389,37 +297,21 @@ function SignupForm() {
         <TextField
           fullWidth
           label="Confirm Password"
-          type={
-            showConfirmPassword
-              ? "text"
-              : "password"
-          }
+          type={showConfirmPassword ? "text" : "password"}
           name="confirmPassword"
           value={formData.confirmPassword}
           onChange={handleChange}
           required
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              borderRadius: 2,
-              backgroundColor: "#fbfdff",
-            },
-          }}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
                 <IconButton
                   onClick={() =>
-                    setShowConfirmPassword(
-                      !showConfirmPassword
-                    )
+                    setShowConfirmPassword(!showConfirmPassword)
                   }
                   edge="end"
                 >
-                  {showConfirmPassword ? (
-                    <VisibilityOff />
-                  ) : (
-                    <Visibility />
-                  )}
+                  {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
                 </IconButton>
               </InputAdornment>
             ),
@@ -459,7 +351,6 @@ function SignupForm() {
           }}
         >
           Already have an account?{" "}
-
           <Link
             to="/"
             style={{
@@ -471,7 +362,6 @@ function SignupForm() {
             Sign In
           </Link>
         </Typography>
-
       </Box>
     </Paper>
   );
